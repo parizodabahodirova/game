@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Jumanji: 9-sinf IT vs 5-sinf Tarix</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #1b2e1b;
+            color: #f4e4bc;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            margin: 0;
+            padding: 15px;
+        }
+        h1 {
+            color: #d4af37;
+            text-shadow: 2px 2px 4px #000;
+            text-align: center;
+            margin-bottom: 10px;
+            font-size: 24px;
+        }
+        .players-info {
+            display: flex;
+            gap: 20px;
+            margin-bottom: 15px;
+            font-weight: bold;
+            font-size: 16px;
+        }
+        .p1-badge {
+            background: #004d40;
+            border: 2px solid #00e676;
+            padding: 8px 15px;
+            border-radius: 8px;
+        }
+        .p2-badge {
+            background: #bf360c;
+            border: 2px solid #ffab00;
+            padding: 8px 15px;
+            border-radius: 8px;
+        }
+        .board {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 8px;
+            max-width: 600px;
+            width: 100%;
+            margin: 10px 0 20px 0;
+            background: #2c1e16;
+            padding: 12px;
+            border-radius: 12px;
+            border: 4px solid #8b5a2b;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.7);
+        }
+        .cell {
+            background: #3e2723;
+            border: 2px solid #5d4037;
+            border-radius: 8px;
+            height: 68px;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-start;
+            align-items: center;
+            padding-top: 5px;
+            font-weight: bold;
+            position: relative;
+            text-align: center;
+            font-size: 13px;
+            box-sizing: border-box;
+        }
+        .cell.finish {
+            background: #b71c1c;
+            border-color: #d4af37;
+            color: #fff;
+        }
+        .tokens {
+            display: flex;
+            gap: 6px;
+            position: absolute;
+            bottom: 8px;
+        }
+        .player1 {
+            width: 22px;
+            height: 22px;
+            background: #00e676;
+            border: 2px solid #000;
+            border-radius: 50%;
+            box-shadow: 0 0 8px #00e676;
+        }
+        .player2 {
+            width: 22px;
+            height: 22px;
+            background: #ffab00;
+            border: 2px solid #000;
+            border-radius: 50%;
+            box-shadow: 0 0 8px #ffab00;
+        }
+        .controls {
+            text-align: center;
+            margin-bottom: 10px;
+        }
+        button {
+            background: #d4af37;
+            color: #1b2e1b;
+            border: none;
+            padding: 12px 24px;
+            font-size: 17px;
+            font-weight: bold;
+            border-radius: 8px;
+            cursor: pointer;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.4);
+        }
+        button:disabled {
+            background: #666;
+            cursor: not-allowed;
+        }
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.85);
+            justify-content: center;
+            align-items: center;
+            padding: 15px;
+            box-sizing: border-box;
+            z-index: 100;
+        }
+        .modal-content {
+            background: #2c1e16;
+            border: 3px solid #d4af37;
+            padding: 25px;
+            border-radius: 12px;
+            max-width: 460px;
+            width: 100%;
+            text-align: center;
+        }
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-top: 15px;
+        }
+        .option-btn {
+            background: #4e342e;
+            color: #f4e4bc;
+            border: 1px solid #8d6e63;
+            padding: 12px;
+            font-size: 16px;
+        }
+        .option-btn:hover {
+            background: #6d4c41;
+        }
+        #status {
+            font-size: 17px;
+            margin-top: 10px;
+            color: #a5d6a7;
+            min-height: 24px;
+        }
+    </style>
+</head>
+<body>
+
+    <h1>🌿 JUMANJI: 9-SINF IT vs 5-SINF TARIX 🌿</h1>
+    
+    <div class="players-info">
+        <div class="p1-badge">🟢 1-o'yinchi: IT (9-sinf)</div>
+        <div class="p2-badge">🟡 2-o'yinchi: Tarix (5-sinf)</div>
+    </div>
+
+    <div class="controls">
+        <button id="rollBtn" onclick="rollDice()">🎲 1-o'yinchi (IT) zar tashlasin</button>
+        <div id="status">O'yinni 1-o'yinchi (9-sinf IT) boshlaydi!</div>
+    </div>
+
+    <div class="board" id="board"></div>
+
+    <div class="modal" id="questionModal">
+        <div class="modal-content">
+            <h3 id="categoryTitle" style="color: #d4af37; margin-top: 0;">Savol</h3>
+            <p id="questionText" style="font-size: 18px;"></p>
+            <div class="options" id="optionsContainer"></div>
+        </div>
+    </div>
+
+    <script>
+        const totalCells = 20;
+        let p1Pos = 0;
+        let p2Pos = 0;
+        let currentTurn = 1; // 1 = IT (9-sinf), 2 = Tarix (5-sinf)
+
+        // 9-sinf Informatika (Python, ma'lumotlar bazasi, algoritmlar, tarmoq)
+        const itQuestions = [
+            { q: "Python dasturlash tilida ro'yxat (list) elementlari qaysi qavs ichida yoziladi?", opts: ["Kvadrat qavs [ ]", "Jingalak qavs { }", "Oddiy qavs ( )"], ans: 0 },
+            { q: "Python'da foydalanuvchidan ma'lumot kiritishni so'rash funksiyasi qaysi?", opts: ["input()", "print()", "len()"], ans: 0 },
+            { q: "Python'da for sikl operatori qaysi kalit so'z bilan birga ishlatiladi?", opts: ["in", "to", "then"], ans: 0 },
+            { q: "Ma'lumotlar bazasida (MS Access) ma'lumotlar saqlanadigan asosiy obyekt nima?", opts: ["Jadval (Table)", "Forma (Form)", "Hisobot (Report)"], ans: 0 },
+            { q: "Python'da matn uzunligini aniqlaydigan funksiya qaysi?", opts: ["len()", "count()", "size()"], ans: 0 },
+            { q: "Kompyuter tarmog'ida qurilmalarning noyob manzili nima deb ataladi?", opts: ["IP-manzil", "URL-manzil", "HTML-kod"], ans: 0 },
+            { q: "Python'da 10 // 3 amalining natijasi nechaga teng?", opts: ["3", "3.33", "1"], ans: 0 },
+            { q: "Veb-sahifalarga dizayn va bezak berish tili qaysi?", opts: ["CSS", "SQL", "Pascal"], ans: 0 }
+        ];
+
+        // 5-sinf Tarix (Tarix faniga kirish, qadimgi manbalar, O'zbekiston tarixi asoslari)
+        const historyQuestions = [
+            { q: "Tarix fani nimani o'rganadi?", opts: ["Insoniyatning o'tmishini", "Yulduzlar va sayyoralarni", "O'simliklar dunyosini"], ans: 0 },
+            { q: "Qadimgi odamlarning manzilgohlarini qazib o'rganadigan fan nima?", opts: ["Arxeologiya", "Numizmatika", "Etnografiya"], ans: 0 },
+            { q: "Qadimgi tangalarni o'rganadigan tarix fani tarmog'i qaysi?", opts: ["Numizmatika", "Arxeologiya", "Xronologiya"], ans: 0 },
+            { q: "Eng qadimgi yozuvlardan biri bo'lgan 'Mixxat' qayerda paydo bo'lgan?", opts: ["Mesopotamiyada", "Misrda", "Xitoyda"], ans: 0 },
+            { q: "O'zbekiston hududidagi eng qadimgi tosh davri g'orlaridan biri qaysi?", opts: ["Teshiktosh", "Amir Temur", "Hazrati Dovud"], ans: 0 },
+            { q: "Zardushtiylik dinining muqaddas kitobi nima deb ataladi?", opts: ["Avesto", "Behistun", "Shohnoma"], ans: 0 },
+            { q: "Xronologiya fani nimani o'rganadi?", opts: ["Tarixiy sanalar ketma-ketligini", "Qadimgi gerblarni", "Xalqlarning kelib chiqishini"], ans: 0 },
+            { q: "Samarqand shahrining 2750 yilligi qaysi yili nishonlangan?", opts: ["2007-yilda", "1991-yilda", "2016-yilda"], ans: 0 }
+        ];
+
+        function createBoard() {
+            const board = document.getElementById('board');
+            board.innerHTML = '';
+            for (let i = 0; i < totalCells; i++) {
+                const cell = document.createElement('div');
+                cell.className = 'cell' + (i === totalCells - 1 ? ' finish' : '');
+                cell.id = 'cell-' + i;
+                
+                const label = document.createElement('div');
+                label.innerText = i === 0 ? 'START' : (i === totalCells - 1 ? '🏆 JUMANJI' : (i + 1));
+                cell.appendChild(label);
+
+                const tokens = document.createElement('div');
+                tokens.className = 'tokens';
+                tokens.id = 'tokens-' + i;
+                cell.appendChild(tokens);
+
+                board.appendChild(cell);
+            }
+            updatePlayers();
+        }
+
+        function updatePlayers() {
+            document.querySelectorAll('.player1, .player2').forEach(p => p.remove());
+            
+            const p1Token = document.createElement('div');
+            p1Token.className = 'player1';
+            p1Token.title = "1-o'yinchi (IT)";
+            document.getElementById('tokens-' + p1Pos).appendChild(p1Token);
+
+            const p2Token = document.createElement('div');
+            p2Token.className = 'player2';
+            p2Token.title = "2-o'yinchi (Tarix)";
+            document.getElementById('tokens-' + p2Pos).appendChild(p2Token);
+        }
+
+        function rollDice() {
+            const roll = Math.floor(Math.random() * 3) + 1;
+            const playerName = currentTurn === 1 ? "1-o'yinchi (9-sinf IT)" : "2-o'yinchi (5-sinf Tarix)";
+            document.getElementById('status').innerText = `${playerName} zar tashladi: ${roll}! Savolga tayyorlaning...`;
+            document.getElementById('rollBtn').disabled = true;
+
+            setTimeout(() => {
+                askQuestion(roll);
+            }, 800);
+        }
